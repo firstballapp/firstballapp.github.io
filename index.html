@@ -541,7 +541,7 @@ body:has(#saveBar:not([hidden])) .hintpop:not(.top):not(.mockpop){bottom:calc(16
       <li><b>Bowling hand:</b> flips the lane board numbers for left handers and sets the default pin hit arrow: right-curve for left-handers, left-curve for right-handers.</li>
       <li><b>Words on last-time marks:</b> show or hide the labels on the dashed marks.</li>
       <li><b>Step-by-step hints:</b> Show, Hide and Show all (see section 9).</li>
-      <li><b>My bowling balls:</b> type a ball's name and tap <b>Add ball</b>. <b>Edit</b> renames it (frames already saved with it get the new name too) and lets you add a picture: tap <b>Find picture</b> to look the ball up on BowlersMart.com by its name (this starts working once FirstBall moves to its own web address), paste a picture link from a store's site (press and hold the ball picture there, tap Copy, paste it in the link box) or tap <b>Choose photo</b> to use a photo or screenshot from your phone. <b>No picture</b> removes it. The picture shows beside the ball here and next to the Ball drop-down. <b>Delete</b> removes it from the list; tap it twice to confirm. Frames already saved keep the name.</li>
+      <li><b>My bowling balls:</b> type a ball's name and tap <b>Add ball</b>. <b>Edit</b> renames it (frames already saved with it get the new name too) and lets you add a picture: tap <b>Find picture</b> to look the ball up on BowlersMart.com by its name, paste a picture link from a store's site (press and hold the ball picture there, tap Copy, paste it in the link box) or tap <b>Choose photo</b> to use a photo or screenshot from your phone. <b>No picture</b> removes it. The picture shows beside the ball here and next to the Ball drop-down. <b>Delete</b> removes it from the list; tap it twice to confirm. Frames already saved keep the name.</li>
       <li><b>FirstBall access:</b> your first full game is free. After it, FirstBall asks you to unlock it for <b>$9.99</b>, one time, no subscription. Until then you can still look at, edit and delete the frames you've saved; you just can't start or save new ones. If you have an unlock code, type it in the code box and tap <b>Apply</b>. Once unlocked, this spot shows a green <b>&#10003; Unlocked: full access</b> with the date you unlocked and how (purchase or code). After a purchase it will also show your receipt.</li>
       <li><b>Backup:</b> your frames live only on this phone. Tap <b>Copy backup</b> now and then and paste it into a note or email. <b>Restore from backup</b> puts them back.</li>
       <li><b>Your games on all your devices (coming soon):</b> for now, each phone or computer keeps its own games. Once FirstBall has its own web address, you'll sign in once on each device with an emailed link, Apple or Google. You stay signed in, even after closing the app.</li>
@@ -1364,7 +1364,7 @@ function updateTabs(){const g=!TB("guide").hidden,s=!TB("settingsPage").hidden,h
 }
 // Bowlers Mart picture lookup. Set this to the helper's address once FirstBall has its own web address
 // (a Cloudflare Worker that takes ?q=<ball name> and answers {"image":"https://..."}). Empty = not live yet.
-const PHOTO_LOOKUP_URL="";
+const PHOTO_LOOKUP_URL=/(^|\.)firstballapp\.github\.io$/.test(location.hostname)?"https://firstball-photo.firstball.workers.dev/":"";
 // ---- Free game + one-time unlock ($9.99) ----
 // One full game is free. After that, new games and new frames need the unlock.
 // GO-LIVE: set UNLOCK_URL to the checkout (Stripe Payment Link or Gumroad). Real unlocks will be tied to an account
@@ -1438,7 +1438,7 @@ function renderBalls(){const box=document.getElementById("ballList");if(!box)ret
       const rm=document.createElement("button");rm.className="btn";rm.textContent="No picture";rm.addEventListener("click",()=>{pic="";ballEditPic="";url.value="";showTh2();});
       const find=document.createElement("button");find.className="btn";find.textContent="Find picture";
       find.addEventListener("click",()=>{const q=inp.value.trim();if(!q){ballMsg("Type the ball's name first.");return;}
-        if(!PHOTO_LOOKUP_URL){ballMsg("Find picture will work once FirstBall moves to its own web address. For now, paste a picture link or tap Choose photo.");return;}
+        if(!PHOTO_LOOKUP_URL){ballMsg("Find picture works in the live app at firstballapp.github.io. Here, paste a picture link or tap Choose photo.");return;}
         find.disabled=true;find.textContent="Looking…";ballMsg("");
         fetch(PHOTO_LOOKUP_URL+(PHOTO_LOOKUP_URL.includes("?")?"&":"?")+"q="+encodeURIComponent(q)).then(r=>r.ok?r.json():Promise.reject()).then(j=>{
           if(!j||!j.image){ballMsg("Couldn't find "+q+" on Bowlers Mart. Check the spelling, or paste a link or choose a photo.");return;}
@@ -1696,7 +1696,7 @@ draw();
 <button id="fbUpdate" type="button" hidden aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg><span>New version ready, tap to update</span></button>
 <script>
 (function(){
-  var APP_VERSION = "210";
+  var APP_VERSION = "211";
   var btn = document.getElementById("fbUpdate"), busy = false;
   function check(){
     if(busy) return; busy = true;
