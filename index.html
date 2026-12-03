@@ -345,10 +345,12 @@ body.nogame .conds{display:none!important}
 #entryBar{position:sticky;top:0;z-index:20;background:var(--bg);padding:6px 0;margin:-6px 0;display:flex;flex-direction:column;gap:8px}
 /* Lane screen during a game: "Game X of X · Frame X" stays pinned at the top while scrolling, with the Intended/Actual/Pin hit row right under it (Rusty 2026-12-02) */
 body.lanelive header{display:contents}
-body.lanelive .hdrow{position:sticky;top:env(safe-area-inset-top,0px);z-index:21;padding-bottom:4px}
-body.lanelive #entryBar{top:calc(env(safe-area-inset-top,0px) + var(--hdrH,56px))}
+body.lanelive .hdrow{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--pinGap,0px));z-index:21;padding-bottom:4px}
+body.lanelive #entryBar{top:calc(env(safe-area-inset-top,0px) + var(--pinGap,0px) + var(--hdrH,56px))}
+/* iPhone blurs the strip right under the clock, so the pinned title sits a little lower (Rusty 2026-12-02) */
+@supports (padding-top:env(safe-area-inset-top)){:root{--pinGap:22px}}
 body.lanelive .hdrow::before,body.lanelive #entryBar::before{content:"";position:absolute;z-index:-1;left:-16px;right:-16px;bottom:0;top:0;background:var(--bg)}
-body.lanelive .hdrow::before{top:calc(-1 * env(safe-area-inset-top,0px) - 2px)}
+body.lanelive .hdrow::before{top:calc(-1 * env(safe-area-inset-top,0px) - var(--pinGap,0px) - 2px)}
 body.lanelive #entryBar{isolation:isolate}
 #entryBar[hidden]{display:none!important}
 html.overlayOpen,html.overlayOpen body{overflow:hidden!important;height:100%}
@@ -1732,7 +1734,7 @@ draw();
 <button id="fbUpdate" type="button" hidden aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg><span>New version ready, tap to update</span></button>
 <script>
 (function(){
-  var APP_VERSION = "218";
+  var APP_VERSION = "219";
   var btn = document.getElementById("fbUpdate"), busy = false;
   function check(){
     if(busy) return; busy = true;
