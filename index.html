@@ -33,6 +33,7 @@
   --accent:#5b93f5; --accent-fg:#0f1419; --target:#5b93f5; --actual:#ff6b61; --foot:#f4f6f8; --ghost:#a9b4bf; color-scheme:dark}
 body{box-sizing:border-box} /* padding counts inside the 100% height, so short pages (folded List, Home) don't scroll (Rusty 2026-12-02) */
 html,body{min-height:100%;overflow-x:clip;overscroll-behavior-x:none;max-width:100%}
+html,body{overscroll-behavior-y:none} /* no iPhone rubber-band bounce: short pages stay still and the bottom bar doesn't wobble (Rusty 2026-12-02) */
 html{touch-action:pan-y pinch-zoom;-webkit-text-size-adjust:100%}
 /* iOS zooms into any field under 16px, which then lets the page slide sideways */
 input,textarea,select{font-size:16px!important}
@@ -1725,7 +1726,7 @@ draw();
 <button id="fbUpdate" type="button" hidden aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg><span>New version ready, tap to update</span></button>
 <script>
 (function(){
-  var APP_VERSION = "216";
+  var APP_VERSION = "217";
   var btn = document.getElementById("fbUpdate"), busy = false;
   function check(){
     if(busy) return; busy = true;
