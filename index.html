@@ -336,8 +336,17 @@ body.nogame .conds{display:none!important}
 .ngsetup{display:flex;flex-direction:column;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
 .ngdone{margin:0;color:#1d8a4a;font-weight:700;font-size:16px}
 .ngmsg,.spmsg{margin:0;color:#c0392b;font-weight:600;font-size:14px}
-#entryBar{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(6px + env(safe-area-inset-top,0px)) 0 6px;margin:-6px 0;display:flex;flex-direction:column;gap:8px}
+#entryBar{position:sticky;top:0;z-index:20;background:var(--bg);padding:6px 0;margin:-6px 0;display:flex;flex-direction:column;gap:8px}
+/* Lane screen during a game: "Game X of X · Frame X" stays pinned at the top while scrolling, with the Intended/Actual/Pin hit row right under it (Rusty 2026-12-02) */
+body.lanelive header{display:contents}
+body.lanelive .hdrow{position:sticky;top:env(safe-area-inset-top,0px);z-index:21;padding-bottom:4px}
+body.lanelive #entryBar{top:calc(env(safe-area-inset-top,0px) + var(--hdrH,56px))}
+body.lanelive .hdrow::before,body.lanelive #entryBar::before{content:"";position:absolute;z-index:-1;left:-16px;right:-16px;bottom:0;top:0;background:var(--bg)}
+body.lanelive .hdrow::before{top:calc(-1 * env(safe-area-inset-top,0px) - 2px)}
+body.lanelive #entryBar{isolation:isolate}
 #entryBar[hidden]{display:none!important}
+html.overlayOpen,html.overlayOpen body{overflow:hidden!important;height:100%}
+.splash,.guide{overscroll-behavior:contain}
 .read .v .bw{display:block;font-size:21px;line-height:1.05;letter-spacing:.02em}
 .read .k .sw{flex:none}
 .readout .read .k{gap:4px;letter-spacing:.02em}
@@ -1102,6 +1111,8 @@ function readoutMain(){
   document.body.classList.toggle("nogame",!listOpen&&!V()&&noGame());
   if(!listOpen&&!V()&&noGame()){st.entering=false;st.draft={};}
   if(!listOpen&&!V()&&!noGame()&&!st.askSpare&&!st.entering){st.entering=true;st.draft=st.draft||{};if(!Object.keys(st.draft).length)st.mode="target";} // keeps the "saved" message showing // the live screen is always ready for taps
+  document.body.classList.toggle("lanelive",!listOpen&&!noGame()); // pins the game/frame title while scrolling the lane
+  requestAnimationFrame(()=>{const h=document.querySelector(".hdrow");if(h)document.documentElement.style.setProperty("--hdrH",h.offsetHeight+"px");});
   document.getElementById("main").hidden=listOpen;document.getElementById("listView").hidden=!listOpen;
   document.getElementById("laneSeg").hidden=listOpen||!!V()||noGame()||!!st.edit;
   document.getElementById("hdFrame").hidden=listOpen||!!V()||noGame()||!!st.edit;
@@ -1120,7 +1131,7 @@ function readoutMain(){
   const tagF=last?(" ("+(last.game!==st.game?"G"+last.game+" ":"")+"F"+last.frame+")"):"";
   const sub=k=>E?("Last frame"+tagF+": "+(last&&last[k]?last[k]:"–")):(last?"Last frame"+tagF:"");
   ["Feet","Target","Actual","Hit"].forEach(k=>document.getElementById("g"+k).textContent=sub(k.toLowerCase()));
-  document.getElementById("title").textContent="Game "+st.game+(st.sessGames?" of "+st.sessGames:"")+" · Frame "+st.frame+(st.frame===10?" · Ball "+((st.askSpare&&!st.entering)?2:(st.ball||1)):"");
+  document.getElementById("title").textContent="Game "+st.game+(st.sessGames?" of "+st.sessGames:"")+" · Frame "+st.frame;
   document.getElementById("spareAsk").hidden=!((st.askSpare&&!st.entering&&!V()&&!listOpen)||(st.editSpareIdx!=null&&!st.edit));
   document.getElementById("spareSub").textContent=st.editSpareIdx!=null?"Fixing a saved 10th frame. Your answer is saved with ball 1.":"Yes: mark ball 3 on a fresh rack. No: the game is over."; // 10th frame: asked right after ball 1 is saved
   document.getElementById("enter").hidden=!!st.askSpare;
@@ -1363,7 +1374,8 @@ document.getElementById("spHist").addEventListener("click",()=>{document.getElem
 showSplash();
 function exitView(){viewIdx=null;if(laneBeforeView)st.lane=laneBeforeView;laneBeforeView=null;}
 const TB=id=>document.getElementById(id);
-function updateTabs(){const g=!TB("guide").hidden,s=!TB("settingsPage").hidden,h=!TB("splash").hidden;
+function updateTabs(){const g=!TB("guide").hidden,s=!TB("settingsPage").hidden,h=!TB("splash").hidden;document.documentElement.classList.toggle("overlayOpen",g||s||h); // the page behind Home/Help/Settings must not scroll (Rusty 2026-12-02)
+
   const act=g?"tabHelp":s?"tabSettings":h?"tabHome":(listOpen||viewIdx!=null)?"tabFrames":"tabLane";
   ["tabHome","tabLane","tabSettings","tabFrames","tabHelp"].forEach(i=>TB(i).classList.toggle("on",i===act));
 }
@@ -1712,7 +1724,7 @@ draw();
 <button id="fbUpdate" type="button" hidden aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg><span>New version ready, tap to update</span></button>
 <script>
 (function(){
-  var APP_VERSION = "214";
+  var APP_VERSION = "215";
   var btn = document.getElementById("fbUpdate"), busy = false;
   function check(){
     if(busy) return; busy = true;
