@@ -71,6 +71,18 @@ svg#lane{overflow:hidden}
 .accessrow .accstat.on{color:#1d8a4a;font:800 20px var(--display);letter-spacing:.02em}
 .accdetail{margin-top:6px;font-size:14.5px;line-height:1.5;color:var(--fg)}
 .accdetail div{color:var(--muted)}.accdetail #accDate{color:inherit;font-weight:700}
+.accessrow .accstat.off{color:#e0662a;font:800 20px var(--display);letter-spacing:.02em}
+.acct{margin:4px 0 14px;padding:0 0 12px;border-bottom:1px solid var(--line)}
+.acct .who{font-size:15px;color:var(--fg);overflow-wrap:anywhere;margin:0 0 4px}
+.acct .sync{font-size:14.5px;font-weight:700;margin:0 0 10px;color:var(--muted)}
+.acct .sync.ok{color:#1d8a4a}.acct .sync.wait{color:#e0662a}
+.acct .bigsign{width:100%;font:800 22px var(--display);letter-spacing:.05em;padding:12px 0}
+.signcard input{display:block;width:100%;box-sizing:border-box;font-size:16px;padding:11px 10px;border:1.5px solid #c9d2dc;border-radius:10px;margin:0 0 8px;background:var(--panel,#fff);color:var(--fg)}
+.signcard .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font:800 20px var(--display);letter-spacing:.03em;padding:12px 0;background:#fff!important;color:#1f1f1f!important;border:1.5px solid #c9d2dc!important;border-radius:12px}
+.signcard .gbtn svg{width:22px;height:22px}
+.signcard .ulor{text-align:center;color:var(--muted);font-weight:700;font-size:14px;margin:14px 0 8px}
+.signcard .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.signcard .two button{font:800 19px var(--display);letter-spacing:.04em;padding:12px 0}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 12px}
 .app{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
@@ -433,10 +445,19 @@ body:has(#saveBar:not([hidden])) .hintpop:not(.top):not(.mockpop){bottom:calc(16
     <p class="hint" id="ballMsg" hidden></p>
   </div>
   <div class="balls" id="accessBox">
-    <p class="label">FirstBall access</p>
-    <div class="accessrow"><span class="accstat" id="accStat">Free game</span><button class="primary" id="accUnlock">Unlock $9.99</button></div>
+    <p class="label">Account and access</p>
+    <div class="acct" id="acctBox">
+      <div id="acctOut"><p class="hint" id="acctOutText">Sign in so your games, settings and paid year are saved and show up on all your devices: phone, tablet, PC or Mac.</p><button class="primary bigsign" id="acctSignIn">SIGN IN</button></div>
+      <div id="acctIn" hidden><p class="who">Signed in as <b id="acctEmail"></b></p><p class="sync" id="syncLine"></p><button class="btn" id="acctSignOut">Sign out</button></div>
+    </div>
+    <div class="accessrow"><span class="accstat" id="accStat">Free game</span><button class="primary" id="accUnlock">Buy 1 year $5.99</button></div>
     <div class="accdetail" id="accDetail" hidden><div id="accDate"></div><div id="accHow"></div><div id="accRef" hidden></div></div>
-    <button class="btn" id="accRelock" hidden style="margin-top:10px">Lock again (owner test)</button>
+    <button class="btn" id="accKey" style="margin-top:10px">Enter license key</button>
+    <div id="ownerTest" hidden style="margin-top:10px;display:grid;gap:8px">
+      <button class="btn" id="accTestYear">Pretend I bought a year (owner test)</button>
+      <button class="btn" id="accTestLapse">Pretend my year ended (owner test)</button>
+      <button class="btn" id="accRelock">Lock again (owner test)</button>
+    </div>
   </div>
   <div class="backup">
     <p class="label">Backup</p>
@@ -490,7 +511,7 @@ body:has(#saveBar:not([hidden])) .hintpop:not(.top):not(.mockpop){bottom:calc(16
   <section><h3>5. Before you throw: look at last frame</h3>
     <p>The lane shows what you did <b>last time on this same lane</b> as dashed marks. On frame 3 that's frame 1, on frame 4 it's frame 2, and so on. The boxes under the lane say which frame, like <i>Last frame (F1): 24</i>.</p>
     <div class="key">
-      <div><svg viewBox="0 0 44 44" class="gi"><path d="M13 4 C19 4 21 8 21 14 C21 19 18 23 18 28 C18 34 18 38 13 38 C9 38 8.5 34 8.5 28 C8.5 22 7 18 7 13 C7 7 9 4 13 4 Z" fill="rgba(255,255,255,.4)" stroke="#2b1d10" stroke-width="1.6" stroke-dasharray="4 2.5"/><path d="M31 4 C25 4 23 8 23 14 C23 19 26 23 26 28 C26 34 26 38 31 38 C35 38 35.5 34 35.5 28 C35.5 22 37 18 37 13 C37 7 35 4 31 4 Z" fill="rgba(255,255,255,.4)" stroke="#2b1d10" stroke-width="1.6" stroke-dasharray="4 2.5"/></svg><span>Where you stood</span></div>
+      <div><svg viewBox="0 0 44 44" class="gi"><path d="M14.6 6.1 C14.0 6.0 13.0 5.9 12.4 6.1 C11.8 6.2 11.4 6.5 11.0 6.7 C10.7 7.0 10.5 7.2 10.2 7.5 C10.0 7.7 9.8 8.0 9.5 8.4 C9.2 8.9 8.9 9.4 8.7 10.0 C8.5 10.5 8.2 11.0 8.0 11.6 C7.8 12.2 7.6 12.8 7.5 13.4 C7.3 14.1 7.1 14.7 7.1 15.7 C7.0 16.7 7.0 18.3 7.1 19.3 C7.1 20.3 7.3 20.6 7.5 21.7 C7.8 22.8 8.5 24.5 8.7 25.7 C9.0 26.8 8.1 28.1 9.1 28.5 C10.1 28.9 13.3 28.2 14.6 28.1 C15.9 28.0 16.6 28.1 16.9 27.8 C17.3 27.5 16.7 26.8 16.7 26.1 C16.7 25.4 16.7 24.3 16.7 23.7 C16.8 23.0 16.8 23.1 17.1 22.1 C17.4 21.1 18.4 18.8 18.7 17.8 C19.0 16.8 18.9 16.8 18.9 16.2 C19.0 15.6 18.9 14.8 18.9 14.2 C18.8 13.6 18.8 13.2 18.6 12.6 C18.5 12.0 18.4 11.3 18.1 10.6 C17.9 10.0 17.5 9.0 17.3 8.6 C17.1 8.1 17.0 8.0 16.8 7.8 C16.6 7.5 16.4 7.2 16.1 7.0 C15.9 6.8 15.8 6.6 15.5 6.5 C15.3 6.3 15.1 6.1 14.6 6.1 Z M17.1 28.8 C16.9 28.3 17.6 28.6 16.4 28.7 C15.1 28.8 10.8 29.2 9.6 29.3 C8.3 29.5 9.2 29.0 9.1 29.5 C9.1 29.9 9.1 31.4 9.1 32.3 C9.2 33.2 9.4 34.3 9.6 34.9 C9.7 35.6 9.9 35.9 10.2 36.3 C10.5 36.7 10.8 37.0 11.3 37.3 C11.7 37.6 12.2 37.8 12.7 37.9 C13.2 37.9 13.8 37.9 14.1 37.9 C14.5 37.8 14.7 37.8 15.0 37.7 C15.2 37.6 15.4 37.6 15.7 37.4 C16.0 37.2 16.5 36.8 16.8 36.5 C17.1 36.2 17.2 36.0 17.3 35.6 C17.4 35.2 17.6 34.9 17.6 34.3 C17.6 33.6 17.6 32.7 17.5 31.8 C17.4 30.9 17.2 29.3 17.1 28.8 Z" fill="#17202a" stroke="#fff" stroke-width="1.2" /><path d="M29.4 6.1 C30.0 6.0 31.0 5.9 31.6 6.1 C32.2 6.2 32.6 6.5 33.0 6.7 C33.3 7.0 33.5 7.2 33.8 7.5 C34.0 7.7 34.2 8.0 34.5 8.4 C34.8 8.9 35.1 9.4 35.3 10.0 C35.5 10.5 35.8 11.0 36.0 11.6 C36.2 12.2 36.4 12.8 36.5 13.4 C36.7 14.1 36.9 14.7 36.9 15.7 C37.0 16.7 37.0 18.3 36.9 19.3 C36.9 20.3 36.7 20.6 36.5 21.7 C36.2 22.8 35.5 24.5 35.3 25.7 C35.0 26.8 35.9 28.1 34.9 28.5 C33.9 28.9 30.7 28.2 29.4 28.1 C28.1 28.0 27.4 28.1 27.1 27.8 C26.7 27.5 27.3 26.8 27.3 26.1 C27.3 25.4 27.3 24.3 27.3 23.7 C27.2 23.0 27.2 23.1 26.9 22.1 C26.6 21.1 25.6 18.8 25.3 17.8 C25.0 16.8 25.1 16.8 25.1 16.2 C25.0 15.6 25.1 14.8 25.1 14.2 C25.2 13.6 25.2 13.2 25.4 12.6 C25.5 12.0 25.6 11.3 25.9 10.6 C26.1 10.0 26.5 9.0 26.7 8.6 C26.9 8.1 27.0 8.0 27.2 7.8 C27.4 7.5 27.6 7.2 27.9 7.0 C28.1 6.8 28.2 6.6 28.5 6.5 C28.7 6.3 28.9 6.1 29.4 6.1 Z M26.9 28.8 C27.1 28.3 26.4 28.6 27.6 28.7 C28.9 28.8 33.2 29.2 34.4 29.3 C35.6 29.5 34.8 29.0 34.9 29.5 C34.9 29.9 34.9 31.4 34.9 32.3 C34.8 33.2 34.6 34.3 34.4 34.9 C34.3 35.6 34.1 35.9 33.8 36.3 C33.5 36.7 33.2 37.0 32.7 37.3 C32.3 37.6 31.8 37.8 31.3 37.9 C30.8 37.9 30.2 37.9 29.9 37.9 C29.5 37.8 29.3 37.8 29.0 37.7 C28.8 37.6 28.6 37.6 28.3 37.4 C28.0 37.2 27.5 36.8 27.2 36.5 C26.9 36.2 26.8 36.0 26.7 35.6 C26.6 35.2 26.4 34.9 26.4 34.3 C26.4 33.6 26.4 32.7 26.5 31.8 C26.6 30.9 26.8 29.3 26.9 28.8 Z" fill="#17202a" stroke="#fff" stroke-width="1.2" /></svg><span>Where you stood</span></div>
       <div><svg viewBox="0 0 44 44" class="gi"><rect x="0" y="0" width="44" height="44" rx="8" fill="#ecd1a1"/><circle cx="22" cy="22" r="13" fill="rgba(255,255,255,.55)"/><circle cx="22" cy="22" r="11" fill="none" stroke="#1f5fd1" stroke-width="3" stroke-dasharray="5 3"/></svg><span>Where you aimed</span></div>
       <div><svg viewBox="0 0 44 44" class="gi"><rect x="0" y="0" width="44" height="44" rx="8" fill="#ecd1a1"/><circle cx="22" cy="22" r="13" fill="rgba(255,255,255,.55)"/><circle cx="22" cy="22" r="11" fill="none" stroke="#d9342b" stroke-width="3" stroke-dasharray="5 3"/></svg><span>Where the ball actually went</span></div>
       <div><svg viewBox="0 0 44 44" class="gi"><rect x="0" y="0" width="44" height="44" rx="8" fill="#ecd1a1"/><g opacity="0.8"><path d="M31 40 Q30 18 22 12" fill="none" stroke="#e07b00" stroke-width="4.5" stroke-linecap="round"/><path d="M22 4 L15 15 L29 15 Z" fill="#e07b00"/></g></svg><span>Where it hit the pins</span></div>
@@ -500,14 +521,14 @@ body:has(#saveBar:not([hidden])) .hintpop:not(.top):not(.mockpop){bottom:calc(16
   <section><h3>6. After you throw: Enter the results</h3>
     <p>Just tap the lane to place marks. Last frame's dashed marks stay on the lane so you can compare, and they go away when you tap <b>Finish and Save Frame</b>. One exception: the dashed red rings around the pins left standing last frame disappear as soon as you place your <b>actual ball</b>, so they don't get mixed up with the pins you tap for this frame. Place your feet and aim before you bowl, and the rest after:</p>
     <div class="key">
-      <div><svg viewBox="0 0 44 44" class="gi"><path d="M13 4 C19 4 21 8 21 14 C21 19 18 23 18 28 C18 34 18 38 13 38 C9 38 8.5 34 8.5 28 C8.5 22 7 18 7 13 C7 7 9 4 13 4 Z" fill="#17202a" stroke="#fff" stroke-width="1.6" /><path d="M31 4 C25 4 23 8 23 14 C23 19 26 23 26 28 C26 34 26 38 31 38 C35 38 35.5 34 35.5 28 C35.5 22 37 18 37 13 C37 7 35 4 31 4 Z" fill="#17202a" stroke="#fff" stroke-width="1.6" /></svg><span><b>Feet:</b> tap the approach on the board you stood on, behind the front or back dots. The shoes move together.</span></div>
+      <div><svg viewBox="0 0 44 44" class="gi"><path d="M13 4 C19 4 21 8 21 14 C21 19 18 23 18 28 C18 34 18 38 13 38 C9 38 8.5 34 8.5 28 C8.5 22 7 18 7 13 C7 7 9 4 13 4 Z" fill="#17202a" stroke="#fff" stroke-width="1.6" /><path d="M31 4 C25 4 23 8 23 14 C23 19 26 23 26 28 C26 34 26 38 31 38 C35 38 35.5 34 35.5 28 C35.5 22 37 18 37 13 C37 7 35 4 31 4 Z" fill="#17202a" stroke="#fff" stroke-width="1.6" /></svg><span><b>Feet:</b> tap the approach where you stood: any board, anywhere between the foul line and the back of the approach. The shoes land centered where you tap and move together.</span></div>
       <div><svg viewBox="0 0 44 44" class="gi"><rect x="0" y="0" width="44" height="44" rx="8" fill="#ecd1a1"/><circle cx="22" cy="22" r="11" fill="none" stroke="#1f5fd1" stroke-width="4.5"/></svg><span><b>Intended:</b> pick the blue <b>Intended</b> button, then tap where you were aiming. The app then switches to <b>Actual ball</b> for you. To move the intended mark, pick <b>Intended</b> again and tap.</span></div>
       <div><svg viewBox="0 0 44 44" class="gi"><rect x="0" y="0" width="44" height="44" rx="8" fill="#ecd1a1"/><circle cx="22" cy="22" r="11" fill="#d9342b"/></svg><span><b>Actual ball:</b> pick the red <b>Actual ball</b> button, then tap where the ball really went. The app then switches to <b>Pin hit</b> for you.</span></div>
       <div><svg viewBox="0 0 44 44" class="gi"><rect x="0" y="0" width="44" height="44" rx="8" fill="#ecd1a1"/><g opacity="1"><path d="M31 40 Q30 18 22 12" fill="none" stroke="#e07b00" stroke-width="4.5" stroke-linecap="round"/><path d="M22 4 L15 15 L29 15 Z" fill="#e07b00"/></g></svg><span><b>Pin hit:</b> after your actual ball it's already selected (or pick the orange <b>Pin hit</b> button), tap where the ball hit the pins. The orange arrow button next to <b>Pin hit</b> sets the curve: tap it to cycle through left, straight and right (the three curves are pictured below this list).</span></div>
       <div><svg viewBox="0 0 60 48" class="gi wide"><circle cx="6" cy="8" r="4.6" fill="#fff" stroke="#5d6b78" stroke-width="1.2"/><circle cx="22" cy="8" r="4.6" fill="#fff" stroke="#5d6b78" stroke-width="1.2"/><circle cx="38" cy="8" r="4.6" fill="#fff" stroke="#5d6b78" stroke-width="1.2"/><circle cx="54" cy="8" r="4.6" fill="#d9342b" stroke="#d9342b" stroke-width="1.2"/><circle cx="14" cy="19" r="4.6" fill="#fff" stroke="#5d6b78" stroke-width="1.2"/><circle cx="30" cy="19" r="4.6" fill="#fff" stroke="#5d6b78" stroke-width="1.2"/><circle cx="46" cy="19" r="4.6" fill="#fff" stroke="#5d6b78" stroke-width="1.2"/><circle cx="22" cy="30" r="4.6" fill="#fff" stroke="#5d6b78" stroke-width="1.2"/><circle cx="38" cy="30" r="4.6" fill="#fff" stroke="#5d6b78" stroke-width="1.2"/><circle cx="30" cy="41" r="4.6" fill="#fff" stroke="#5d6b78" stroke-width="1.2"/></svg><span><b>Pins left standing:</b> after the pin hit, tap the pins still standing on the lane (they turn red). Tap one again to un-mark it. Right after the pin hit, a thin blue box goes around the pins with <b>ENTER FIRST BALL RESULT</b> above it, and a strike X sits in the box's lower corner (lower right on the left lane, lower left on the right lane), tap it for a strike. The X gets a red border and all ten pins turn gray, since none are left standing. Tap the X again to undo it. If you tap pins left standing instead, the X turns gray.</span></div>
     </div>
     <div class="curves-key"><div><svg viewBox="0 0 44 44" class="gi"><rect x="0" y="0" width="44" height="44" rx="8" fill="#ecd1a1"/><g opacity="1"><path d="M31 40 Q30 18 22 12" fill="none" stroke="#e07b00" stroke-width="4.5" stroke-linecap="round"/><path d="M22 4 L15 15 L29 15 Z" fill="#e07b00"/></g></svg><span>Curving left</span></div><div><svg viewBox="0 0 44 44" class="gi"><rect x="0" y="0" width="44" height="44" rx="8" fill="#ecd1a1"/><g opacity="1"><path d="M22 40 L22 12" fill="none" stroke="#e07b00" stroke-width="4.5" stroke-linecap="round"/><path d="M22 4 L15 15 L29 15 Z" fill="#e07b00"/></g></svg><span>Straight</span></div><div><svg viewBox="0 0 44 44" class="gi"><rect x="0" y="0" width="44" height="44" rx="8" fill="#ecd1a1"/><g opacity="1"><path d="M13 40 Q14 18 22 12" fill="none" stroke="#e07b00" stroke-width="4.5" stroke-linecap="round"/><path d="M22 4 L15 15 L29 15 Z" fill="#e07b00"/></g></svg><span>Curving right</span></div></div>
-    <p><b>Moving a mark.</b> Press and hold on your shoes, the blue Intended ring, the red Actual ball dot or the orange Pin hit arrow for about one second, until its label pops up, then slide it. Let go where you want it. A quick tap never moves a mark; it just places your next mark as usual.</p>
+    <p><b>Moving a mark.</b> Press and hold (on a computer, click and hold) on your shoes, the blue Intended ring, the red Actual ball dot or the orange Pin hit arrow for about one second, until its label pops up, then slide it. Let go where you want it. A quick tap never moves a mark; it just places your next mark as usual.</p>
     <p>A label above your finger shows the board as you slide, like <i>Intended · Board 13</i>. The spot you pressed stays under your finger, so the mark doesn't jump.</p>
     <p>For the Pin hit arrow, press anywhere along it or just beside it, like on the curve just below the head.</p>
     <p><b>Selecting a mark.</b> Holding a mark for that second also selects it. Its button at the top (Intended, Actual ball or Pin hit) lights up, even if another one was lit, so your next tap moves that mark.</p>
@@ -568,8 +589,8 @@ body:has(#saveBar:not([hidden])) .hintpop:not(.top):not(.mockpop){bottom:calc(16
       <li><b>Words on last-time marks:</b> show or hide the labels on the dashed marks.</li>
       <li><b>Step-by-step hints:</b> Show, Hide and Show all (see section 9).</li>
       <li><b>My bowling balls:</b> type a ball's name and tap <b>Add ball</b>. <b>Edit</b> renames it (frames already saved with it get the new name too) and lets you add a picture: tap <b>Find picture</b> to look the ball up on BowlersMart.com by its name. If more than one ball matches (for example Zero Mercy comes as Tour, Hybrid, Pearl and Solid), FirstBall shows them all with their pictures: tap yours and it fills in both the picture and the full name. Or paste a picture link from a store's site (press and hold the ball picture there, tap Copy, paste it in the link box) or tap <b>Choose photo</b> to use a photo or screenshot from your phone. <b>No picture</b> removes it. The picture shows beside the ball here and next to the Ball drop-down. <b>Delete</b> removes it from the list; tap it twice to confirm. Frames already saved keep the name.</li>
-      <li><b>FirstBall access:</b> your first full game is free. After it, FirstBall asks you to unlock it for <b>$9.99</b>, one time, no subscription. Until then you can still look at, edit and delete the frames you've saved; you just can't start or save new ones. If you have an unlock code, type it in the code box and tap <b>Apply</b>. Once unlocked, this spot shows a green <b>&#10003; Unlocked: full access</b> with the date you unlocked and how (purchase or code). After a purchase it will also show your receipt.</li>
-      <li><b>Backup:</b> your frames live only on this phone. Tap <b>Copy backup</b> now and then and paste it into a note or email. <b>Restore from backup</b> puts them back.</li>
+      <li><b>Account and access:</b> tap <b>SIGN IN</b> and use Google, or your email and a password (tap <b>NEW ACCOUNT</b> the first time). Once you're signed in, every frame saves on your phone first and then to the cloud whenever you have signal, so nothing is lost at the lanes. A line shows whether everything is saved. Sign in on a new phone and your games come right back.<br>Your first full game is free. After that, FirstBall is <b>$5.99 for one year</b>. It does not renew by itself. Tap <b>Buy 1 year</b>, pay on Gumroad, and come back: FirstBall unlocks on its own. If it doesn't, tap <b>Enter license key</b> and paste the key from your Gumroad email. This spot then shows a green <b>&#10003; Full access</b> and the date your year runs through. When the year ends, all your saved games stay here for you to look at, but you can't add or change frames until you buy another year.</li>
+      <li><b>Backup:</b> if you're not signed in, your frames live only on this phone. Tap <b>Copy backup</b> now and then and paste it into a note or email. <b>Restore from backup</b> puts them back.</li>
       <li><b>Version:</b> the very bottom of Settings shows which version of FirstBall you have, like <i>FirstBall™ version 222</i>.</li>
       <li><b>Your games on all your devices (coming soon):</b> for now, each phone or computer keeps its own games. Once FirstBall has its own web address, you'll sign in once on each device with an emailed link, Apple or Google. You stay signed in, even after closing the app.</li>
       <li><b>How syncing will work:</b> each time you open FirstBall, it pulls in your latest games within a second or two. Bowl on your phone tonight and they're on your computer tomorrow. No signal at the lanes? Keep bowling; it catches up when you're back online. Your games are kept in your account, so a new or wiped phone gets everything back when you sign in.</li>
@@ -616,12 +637,27 @@ body:has(#saveBar:not([hidden])) .hintpop:not(.top):not(.mockpop){bottom:calc(16
     <div class="sparecard unlockcard">
       <p class="spareq" id="unlockQ">Unlock FirstBall</p>
       <p class="ultext" id="unlockText">You've bowled your free game. Unlock FirstBall to mark every game, every frame, on every lane.</p>
-      <p class="ulprice">$9.99</p>
-      <p class="ulonce">One time. No subscription.</p>
-      <button class="primary ulbuy" id="unlockBuy">UNLOCK FOR $9.99</button>
-      <div class="ulcode"><input id="unlockCode" placeholder="Unlock code" aria-label="Unlock code" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><button class="btn" id="unlockApply">Apply</button></div>
+      <p class="ulprice">$5.99</p>
+      <p class="ulonce">For one full year. No auto-renew.</p>
+      <button class="primary ulbuy" id="unlockBuy">BUY 1 YEAR FOR $5.99</button>
+      <p class="sparesub" style="margin-top:12px">Already bought? Paste your license key from the Gumroad email:</p>
+      <div class="ulcode" style="margin-top:6px"><input id="unlockCode" placeholder="License key" aria-label="License key" maxlength="60" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><button class="btn" id="unlockApply">Apply</button></div>
       <p class="ulmsg" id="unlockMsg" hidden></p>
       <button class="ulnot" id="unlockNot">Not now</button>
+    </div>
+  </div>
+  <div id="signAsk" class="sparemodal" style="z-index:96" hidden role="dialog" aria-modal="true" aria-labelledby="signQ">
+    <div class="sparecard unlockcard signcard">
+      <p class="spareq" id="signQ">Sign in to FirstBall</p>
+      <p class="ultext" id="signText">Your games save on this device first, then sync to all your devices whenever you have signal.</p>
+      <button class="gbtn" id="signGoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.6 28.5c-.5-1.4-.8-2.9-.8-4.5s.3-3.1.8-4.5l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
+      <p class="ulor">or use your email</p>
+      <input id="signEmail" type="email" placeholder="Email" aria-label="Email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <input id="signPass" type="password" placeholder="Password (6 or more characters)" aria-label="Password" autocomplete="current-password" enterkeyhint="go">
+      <div class="two"><button class="primary" id="signInBtn">SIGN IN</button><button class="btn" id="signUpBtn">NEW ACCOUNT</button></div>
+      <p class="ulmsg" id="signMsg" hidden></p>
+      <button class="ulnot" id="signForgot">Forgot password?</button>
+      <button class="ulnot" id="signNot" style="margin-top:0">Not now</button>
     </div>
   </div>
 <nav class="tabbar" id="tabbar" aria-label="Main">
@@ -695,7 +731,7 @@ body:has(#saveBar:not([hidden])) .hintpop:not(.top):not(.mockpop){bottom:calc(16
     </div>
   </div>
 
-  <div class="lanebox" id="lanebox"><div class="nexttap" id="nexttap" hidden></div><div class="lanewrap"><svg id="lane" viewBox="0 -34 404 834" aria-label="Bowling lane"></svg><div class="conds" id="conds" role="group" aria-label="Lane condition"></div></div></div>
+  <div class="lanebox" id="lanebox"><div class="nexttap" id="nexttap" hidden></div><div class="lanewrap"><svg id="lane" viewBox="0 -34 404 866" aria-label="Bowling lane"></svg><div class="conds" id="conds" role="group" aria-label="Lane condition"></div></div></div>
 
   <div class="readout">
     <div class="read"><div class="k"><span class="sw" style="background:var(--foot)"></span>Feet</div><div class="v" id="vFeet">–</div><div class="g" id="gFeet"></div></div>
@@ -734,7 +770,7 @@ const svg=document.getElementById("lane");
 // Geometry (SVG units). Lane = 39 boards x 8 units.
 const BW=8, LANE_W=39*BW, GUT=22;
 const TOPX=-34; // the lane drawing starts above 0 so ENTER FIRST BALL RESULT fits above the pin box (Rusty 2026-12-01)
-const Y={pinTop:20,pinBot:170,arrowsC:470,laneDots:575,foul:610,dots1:628,dots2:700,bottom:790};
+const Y={pinTop:20,pinBot:170,arrowsC:470,laneDots:575,foul:610,dots1:628,dots2:722,bottom:822}; // approach stretched so shoes on the front dots end above the back dots (Rusty 2026-12-03)
 const PINS={7:[-3,0],8:[-1,0],9:[1,0],10:[3,0],4:[-2,1],5:[0,1],6:[2,1],2:[-1,2],3:[1,2],1:[0,3]};
 
 const KEY="lanemarks-v2";
@@ -760,11 +796,16 @@ function dateText(t){return new Date(t).toLocaleDateString(undefined,{weekday:"s
   if(lastReal&&dayKey(lastReal.ts)!==dayKey(Date.now())&&!(st.draft&&Object.keys(st.draft).length)){st.game=1;st.frame=1;st.ball=1;st.askSpare=false;}})();
 const footTop=row=>(row===1?Y.dots1:Y.dots2)+10;
 const ROWNAME={1:"front dots",2:"back dots"};
+// Shoes can sit anywhere on the approach (Rusty 2026-12-03). f.feetY = top of the shoes (toes); older frames only have row 1/2.
+const SHOE_W=28, SHOE_LEN=Math.round(SHOE_W*2.66);
+function feetTopY(f){return f.feetY!=null?f.feetY:footTop(f.row||2)-2;}
+function clampFeetY(y){return Math.max(Y.foul+3,Math.min(Y.bottom-SHOE_LEN-2,y));}
+function setFeetY(c,y){c.feetY=Math.round(clampFeetY(y));c.row=c.feetY+SHOE_LEN/2<(Y.dots1+Y.dots2)/2+20?1:2;}
 
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 // The two example frames go away once you start a real game or save a real frame.
 function dropExamples(){if(st&&st.history&&st.history.some(f=>f.example)&&(st.active||st.history.some(f=>!f.example)))st.history=st.history.filter(f=>!f.example);}
-function save(){dropExamples();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function save(){dropExamples();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}if(typeof cloudSoon==="function")cloudSoon();}
 function label(side){return st.labels[side]||(side==="L"?"Left lane":"Right lane");}
 function cur(){return st.draft;}
 function noGame(){return !st.active&&!st.edit;} // editing a saved frame shows the lane even when no game is going
@@ -901,7 +942,7 @@ function draw(){
   // Ghost marks (last time on this lane)
   const gh=V()?null:lastOn(st.lane);
   if(gh){
-    if(gh.feet) footMark(bx(gh.feet,g),gh.row||2,true);
+    if(gh.feet) footMark(bx(gh.feet,g),feetTopY(gh),true);
     if(gh.target) ballMark(bx(gh.target,g),gh.targetY??(arrowY(gh.target)-22),"var(--target)",true,"ring");
     if(gh.actual) ballMark(bx(gh.actual,g),gh.actualY??(arrowY(gh.actual)-22),"var(--actual)",true,"fill");
     if(gh.hit) hitMark(bx(gh.hit,g),gh.hitY,true,gh.hitCurve);
@@ -909,7 +950,7 @@ function draw(){
 
   // Marks being entered for this frame
   const c=V()||(st.entering?cur():{});
-  if(c.feet) footMark(bx(c.feet,g),c.row||2,false);
+  if(c.feet) footMark(bx(c.feet,g),feetTopY(c),false);
   if(c.target) ballMark(bx(c.target,g),c.targetY??(arrowY(c.target)-22),"var(--target)",false,"ring");
   if(c.actual) ballMark(bx(c.actual,g),c.actualY??(arrowY(c.actual)-22),"var(--actual)",false,"fill");
   if(c.hit) hitMark(bx(c.hit,g),c.hitY,false,c.hitCurve);
@@ -923,7 +964,7 @@ function draw(){
 // Intended line: thin dashed blue. Actual ball path: thicker solid red. Both start at the feet.
 function paths(f,g,ghost){
   if(!f||!f.feet) return;
-  const x0=bx(f.feet,g), y0=footTop(f.row||2);
+  const x0=bx(f.feet,g), y0=feetTopY(f)+2;
   if(f.target) el("line",{x1:x0,y1:y0,x2:bx(f.target,g),y2:f.targetY??(arrowY(f.target)-22),stroke:"var(--target)","stroke-width":1.6,"stroke-dasharray":"6 5",opacity:ghost?.4:.9,"pointer-events":"none"});
   if(f.actual) el("line",{x1:x0,y1:y0,x2:bx(f.actual,g),y2:f.actualY??(arrowY(f.actual)-22),stroke:"var(--actual)","stroke-width":ghost?2:3,"stroke-linecap":"round",opacity:ghost?.35:.85,"pointer-events":"none"});
 }
@@ -997,17 +1038,18 @@ function drawReturn(g){
 function txt(x,y,s,size,fill,anchor){const t=el("text",{x,y,"font-size":size,"font-family":"Inter,system-ui,sans-serif","font-weight":600,fill,"text-anchor":anchor||"middle","pointer-events":"none"});t.textContent=s;return t;}
 // Mark labels: large, bold, with a light halo so they read on the wood.
 function lbl(x,y,str,color,anchor){const t=txt(x,y,str,16,color,anchor);t.setAttribute("font-weight","700");t.setAttribute("stroke","rgba(255,255,255,.85)");t.setAttribute("stroke-width","4");t.setAttribute("paint-order","stroke");t.setAttribute("stroke-linejoin","round");return t;}
-function footMark(x,row,ghost){
-  // A pair of shoes centered on the board; arches face inward.
-  const t=footTop(row)-2, k=0.75, gap=12;
+// Shoe outline traced from Rusty's shoe-print picture (2026-12-03): sole + heel, in units of the shoe's width.
+const SHOE=[[["M",0.1294,0.0051],["C",0.0862,-0.0008,0.0009,-0.0042,-0.0482,0.0051],["C",-0.0973,0.0144,-0.1345,0.0415,-0.165,0.0609],["C",-0.1955,0.0804,-0.2099,0.0981,-0.231,0.1218],["C",-0.2521,0.1455,-0.2707,0.1683,-0.2919,0.203],["C",-0.313,0.2377,-0.3376,0.2859,-0.3579,0.3299],["C",-0.3782,0.3739,-0.3968,0.4188,-0.4137,0.467],["C",-0.4306,0.5152,-0.4459,0.5626,-0.4594,0.6193],["C",-0.4729,0.676,-0.489,0.7259,-0.4949,0.8071],["C",-0.5008,0.8883,-0.5017,1.0229,-0.4949,1.1066],["C",-0.4881,1.1904,-0.4771,1.2208,-0.4543,1.3096],["C",-0.4315,1.3984,-0.379,1.5448,-0.3579,1.6396],["C",-0.3367,1.7344,-0.4095,1.8444,-0.3274,1.8782],["C",-0.2453,1.912,0.0254,1.8528,0.1345,1.8426],["C",0.2436,1.8324,0.2986,1.8452,0.3274,1.8173],["C",0.3562,1.7894,0.3096,1.7326,0.3071,1.6751],["C",0.3046,1.6176,0.3063,1.5279,0.3122,1.4721],["C",0.3181,1.4163,0.3155,1.4213,0.3426,1.3401],["C",0.3697,1.2589,0.4492,1.0669,0.4746,0.9848],["C",0.5,0.9027,0.4924,0.8976,0.4949,0.8477],["C",0.4974,0.7978,0.494,0.7352,0.4898,0.6853],["C",0.4856,0.6354,0.4796,0.5981,0.4695,0.5482],["C",0.4593,0.4983,0.4475,0.4416,0.4289,0.3858],["C",0.4103,0.33,0.3765,0.253,0.3579,0.2132],["C",0.3393,0.1734,0.3334,0.1692,0.3173,0.1472],["C",0.3012,0.1252,0.2792,0.099,0.2614,0.0812],["C",0.2436,0.0634,0.2327,0.0533,0.2107,0.0406],["C",0.1887,0.0279,0.1725,0.011,0.1294,0.0051]],[["M",0.3376,1.8985],["C",0.3215,1.8562,0.3858,1.8858,0.2817,1.8934],["C",0.1776,1.901,-0.1861,1.9341,-0.2868,1.9442],["C",-0.3875,1.9543,-0.3164,1.9128,-0.3223,1.9543],["C",-0.3282,1.9957,-0.3282,2.1167,-0.3223,2.1929],["C",-0.3164,2.2691,-0.3012,2.3562,-0.2868,2.4112],["C",-0.2724,2.4662,-0.2597,2.4898,-0.236,2.5228],["C",-0.2123,2.5558,-0.1802,2.5871,-0.1447,2.6091],["C",-0.1092,2.6311,-0.0626,2.6472,-0.0228,2.6548],["C",0.017,2.6624,0.0626,2.6573,0.0939,2.6548],["C",0.1252,2.6523,0.143,2.6464,0.165,2.6396],["C",0.187,2.6328,0.2005,2.6311,0.2259,2.6142],["C",0.2513,2.5973,0.2953,2.5626,0.3173,2.5381],["C",0.3393,2.5136,0.3469,2.4975,0.3579,2.467],["C",0.3689,2.4365,0.3798,2.4086,0.3832,2.3553],["C",0.3866,2.302,0.3858,2.2233,0.3782,2.1472],["C",0.3706,2.0711,0.3537,1.9408,0.3376,1.8985]]];
+function footMark(x,top,ghost){
+  // A pair of shoes centered on the board. Each shoe is about as wide as the gap between two approach dots
+  // (5 boards), with real shoe proportions (Rusty 2026-12-03).
+  const t=top, W=SHOE_W, gap=20;
   const grp=el("g",{opacity:ghost?.95:1,"pointer-events":"none"});
-  [[-1,x-gap],[1,x+gap]].forEach(([side,cx])=>{
-    const m=-side; // inner side points toward the center
-    const X=d=>cx+d*m*k, T=d=>t+d*k;
-    const d=`M${X(-1)} ${T(0)} C${X(8)} ${T(0)} ${X(11)} ${T(7)} ${X(11)} ${T(16)} C${X(11)} ${T(24)} ${X(6)} ${T(30)} ${X(6)} ${T(38)} C${X(6)} ${T(48)} ${X(6)} ${T(56)} ${X(-1)} ${T(56)} C${X(-8)} ${T(56)} ${X(-9)} ${T(48)} ${X(-8)} ${T(38)} C${X(-8)} ${T(28)} ${X(-11)} ${T(22)} ${X(-11)} ${T(14)} C${X(-11)} ${T(5)} ${X(-8)} ${T(0)} ${X(-1)} ${T(0)} Z`;
-    el("path",{d,fill:ghost?"none":"var(--foot)",fill:ghost?"rgba(255,255,255,.35)":"var(--foot)",stroke:ghost?"#2b1d10":"#fff","stroke-width":ghost?2.4:1.4,"stroke-dasharray":ghost?"5 3":"none"},grp);
+  [[1,x-gap],[-1,x+gap]].forEach(([m,cx])=>{ // left shoe as drawn; the right shoe is its mirror image
+    SHOE.forEach(segs=>{let d="";segs.forEach(sg=>{d+=sg[0];for(let j=1;j<sg.length;j+=2)d+=(cx+sg[j]*W*m).toFixed(1)+" "+(t+sg[j+1]*W).toFixed(1)+" ";});d+="Z";
+      el("path",{d,fill:ghost?"rgba(255,255,255,.35)":"var(--foot)",stroke:ghost?"#2b1d10":"#fff","stroke-width":ghost?2.2:1.4,"stroke-dasharray":ghost?"5 3":"none","stroke-linejoin":"round"},grp);});
   });
-  if(ghost&&st.showLabels) grp.appendChild(lbl(x+gap+13,t+28,"last","#2b1d10","start"));
+  if(ghost&&st.showLabels) grp.appendChild(lbl(x+gap+18,t+30,"last","#2b1d10","start"));
 }
 function ballMark(x,y,color,ghost,kind){
   const grp=el("g",{opacity:1,"pointer-events":"none"});
@@ -1192,7 +1234,7 @@ function readoutMain(){
 }
 // Delete a whole game from the List (tap twice). Removes every frame of that game on that day, both lanes.
 let delGameArmed=null,delGameT=null;
-function deleteGame(f0){const day=f0.ts?dayKey(f0.ts):null;
+function deleteGame(f0){if(isLocked()){showUnlock();return;}const day=f0.ts?dayKey(f0.ts):null;
   const g0=gid(f0),same=f=>gid(f)===g0;
   const n=new Set(st.history.filter(same).map(f=>f.frame)).size; // frames, not balls
   st.history=st.history.filter(f=>!same(f));
@@ -1399,16 +1441,24 @@ function updateTabs(){const g=!TB("guide").hidden,s=!TB("settingsPage").hidden,h
 // Bowlers Mart picture lookup. Set this to the helper's address once FirstBall has its own web address
 // (a Cloudflare Worker that takes ?q=<ball name> and answers {"image":"https://..."}). Empty = not live yet.
 const PHOTO_LOOKUP_URL=/(^|\.)firstballapp\.github\.io$/.test(location.hostname)?"https://firstball-photo.firstball.workers.dev/":"";
-// ---- Free game + one-time unlock ($9.99) ----
-// One full game is free. After that, new games and new frames need the unlock.
-// GO-LIVE: set UNLOCK_URL to the checkout (Stripe Payment Link or Gumroad). Real unlocks will be tied to an account
-// so they can't be faked or reset; until then this test version only stores the unlock on this phone.
-const UNLOCK_URL="";
-const UNLOCK_PRICE="$9.99";
+// ---- Free game + one year of FirstBall ($5.99, no auto-renew) ----
+// One full game is free. After that, new games and new frames need a paid year (Rusty 2026-12-03).
+// When the year runs out, saved games stay visible READ ONLY until another year is bought.
+// Payment is Gumroad. The license-check Worker verifies the purchase and writes the paid-through date to the
+// user's account in Firebase (access/{uid}); the app can read that date but can't change it.
+const CLOUD_ON=/(^|\.)firstball\.app$|\.pages\.dev$|\.firstball\.workers\.dev$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+const BUY_URL="https://rustyshaffer.gumroad.com/l/tgocbu";
+const LICENSE_URL="https://firstball-license.firstball.workers.dev/";
+const YEAR_PRICE="$5.99", YEAR_MS=365*864e5;
 const OWNER_CODE_HASH="86612b83"; // hash of the owner code (normalized: letters/digits only, upper case, O read as 0)
-function isLocked(){return !st.unlocked&&!!st.freeUsed;}
+function paidUntil(){return (st.access&&st.access.paidUntil)||0;}
+function hasYear(){return paidUntil()>Date.now();}
+function lapsed(){return !!paidUntil()&&!hasYear();}
+function isLocked(){return !st.unlocked&&!hasYear()&&(!!st.freeUsed||lapsed());}
+function lockWhy(){return lapsed()?"Your FirstBall year ended on "+dateText(paidUntil())+". All your games are still here to look at. Buy another year to add new frames or make changes."
+  :"You've bowled your free game. Get a year of FirstBall to mark every game, every frame, on every lane.";}
 function showUnlock(why){const t=document.getElementById("unlockText");
-  t.textContent=why||"You've bowled your free game. Unlock FirstBall to mark every game, every frame, on every lane.";
+  t.textContent=why||lockWhy();
   const m=document.getElementById("unlockMsg");m.hidden=true;m.className="ulmsg";document.getElementById("unlockCode").value="";
   document.getElementById("unlockAsk").hidden=false;}
 function hideUnlock(){document.getElementById("unlockAsk").hidden=true;}
@@ -1417,28 +1467,161 @@ function unlockMsg(t,ok){const m=document.getElementById("unlockMsg");m.textCont
 function codeHash(t){let h=0x811c9dc5;const b=new TextEncoder().encode(t);for(const c of b){h^=c;h=Math.imul(h,0x01000193)>>>0;}return h.toString(16).padStart(8,"0");}
 function normCode(t){return String(t||"").toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/O/g,"0");}
 function renderAccess(){const s=document.getElementById("accStat");if(!s)return;
-  s.textContent=st.unlocked?"\u2713 Unlocked: full access":(st.freeUsed?"Free game used":"Free game available");
-  s.classList.toggle("on",!!st.unlocked);
-  const det=document.getElementById("accDetail");det.hidden=!st.unlocked;
-  if(st.unlocked){if(!st.unlockedAt){st.unlockedAt=Date.now();save();}
+  const owner=st.unlocked==="owner",paid=hasYear(),gone=!owner&&!paid&&lapsed();
+  s.textContent=owner?"✓ Unlocked: full access":paid?"✓ Full access":gone?"Your year has ended":(st.freeUsed?"Free game used":"Free game available");
+  s.classList.toggle("on",owner||paid);s.classList.toggle("off",gone);
+  const det=document.getElementById("accDetail");det.hidden=!(owner||paid||gone);
+  const ref=document.getElementById("accRef");ref.hidden=true;
+  if(owner){if(!st.unlockedAt){st.unlockedAt=Date.now();save();}
     document.getElementById("accDate").textContent="Unlocked on "+dateText(st.unlockedAt);
-    document.getElementById("accHow").textContent=st.unlocked==="owner"?"With the owner code":"Purchased: "+UNLOCK_PRICE+", one time";
-    // GO-LIVE: st.unlockRef holds the buyer's email or receipt number from the checkout.
-    const r=document.getElementById("accRef");r.hidden=!st.unlockRef;r.textContent=st.unlockRef?"Receipt: "+st.unlockRef:"";}
-  document.getElementById("accUnlock").hidden=!!st.unlocked;document.getElementById("accRelock").hidden=st.unlocked!=="owner";}
-document.getElementById("unlockBuy").addEventListener("click",()=>{
-  if(UNLOCK_URL){location.href=UNLOCK_URL;return;}
-  unlockMsg("Payment opens once FirstBall moves to its own web address. If you have an unlock code, enter it below.");});
-function applyCode(){
-  const c=normCode(document.getElementById("unlockCode").value);
-  if(!c){unlockMsg("Type your unlock code first.");return;}
-  if(codeHash(c)===OWNER_CODE_HASH){st.unlocked="owner";st.unlockedAt=Date.now();save();renderAccess();unlockMsg("Unlocked. Enjoy FirstBall!",true);setTimeout(()=>{hideUnlock();draw();},900);}
-  else unlockMsg("That code didn't work. Check it and try again.");}
+    document.getElementById("accHow").textContent="With the owner code";}
+  else if(paid){document.getElementById("accDate").textContent="Paid through "+dateText(paidUntil());
+    document.getElementById("accHow").textContent=YEAR_PRICE+" for one year. No auto-renew."+(st.access.test?" (owner test, nothing was bought)":"");}
+  else if(gone){document.getElementById("accDate").textContent="Ended on "+dateText(paidUntil());
+    document.getElementById("accHow").textContent="Your saved games are still here to look at. Buy another year to add new frames.";}
+  const soon=paid&&paidUntil()-Date.now()<30*864e5;
+  const ub=document.getElementById("accUnlock");ub.hidden=owner||(paid&&!soon);ub.textContent=paid?"Add another year "+YEAR_PRICE:"Buy 1 year "+YEAR_PRICE;
+  document.getElementById("accKey").hidden=owner||(paid&&!soon);
+  document.getElementById("ownerTest").hidden=!(owner||(st.access&&st.access.test));
+  renderAccount();}
+function renderAccount(){const u=cloud&&cloud.user;
+  document.getElementById("acctOut").hidden=!!u;document.getElementById("acctIn").hidden=!u;
+  if(!CLOUD_ON)document.getElementById("acctOutText").textContent="Sign-in and cloud saving aren't available at this web address yet. Your games are kept on this device.";
+  if(u){document.getElementById("acctEmail").textContent=u.email||"your account";
+    const l=document.getElementById("syncLine"),k=cloud.state;
+    l.className="sync"+(k==="ok"?" ok":k==="wait"?" wait":"");
+    l.textContent=k==="ok"?"✓ All your games are saved to the cloud":k==="busy"?"Saving to the cloud…":k==="wait"?"Waiting for signal. Your games are safe on this phone.":"Checking the cloud…";}}
+function startBuy(){
+  if(!CLOUD_ON){unlockMsg("Buying isn't available at this web address yet. If you have a code, enter it below.");return;}
+  if(!cloud.user){hideUnlock();showSignIn("First, sign in. Your year of FirstBall is saved to your account, so it follows you to any phone.",()=>startBuy());return;}
+  const u=BUY_URL+"?wanted=true&uid="+encodeURIComponent(cloud.user.uid)+(cloud.user.email?"&email="+encodeURIComponent(cloud.user.email):"");
+  window.open(u,"_blank");
+  unlockMsg("Finish paying on Gumroad, then come back here. FirstBall unlocks by itself within a minute. If it doesn't, paste the license key from your Gumroad email below.",true);}
+document.getElementById("unlockBuy").addEventListener("click",startBuy);
+async function applyCode(){
+  const raw=document.getElementById("unlockCode").value.trim(),c=normCode(raw);
+  if(!c){unlockMsg("Paste your license key first.");return;}
+  if(codeHash(c)===OWNER_CODE_HASH){st.unlocked="owner";st.unlockedAt=Date.now();save();renderAccess();unlockMsg("Unlocked. Enjoy FirstBall!",true);setTimeout(()=>{hideUnlock();draw();},900);return;}
+  if(!CLOUD_ON){unlockMsg("License keys aren't available at this web address yet.");return;}
+  if(!cloud.user){hideUnlock();showSignIn("First, sign in so your year is saved to your account. Then paste your key again.");return;}
+  unlockMsg("Checking your key…",true);
+  try{const r=await fetch(LICENSE_URL+"activate",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({idToken:await cloud.user.getIdToken(),licenseKey:raw.toUpperCase()})});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.paidUntil){setAccess({paidUntil:j.paidUntil});unlockMsg("✓ You're all set. Paid through "+dateText(j.paidUntil)+".",true);setTimeout(()=>{hideUnlock();draw();},1600);}
+    else unlockMsg(j.error||"That key didn't work. Check it and try again.");}
+  catch(e){unlockMsg("No signal right now. Try again when you're connected.");}}
 document.getElementById("unlockApply").addEventListener("click",applyCode);
 document.getElementById("unlockCode").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();applyCode();}});
 document.getElementById("unlockNot").addEventListener("click",()=>{hideUnlock();});
-document.getElementById("accUnlock").addEventListener("click",()=>showUnlock(st.freeUsed?null:"Your first full game is free. Unlock now to mark every game, every frame, on every lane."));
-document.getElementById("accRelock").addEventListener("click",()=>{st.unlocked=false;delete st.unlockedAt;delete st.unlockRef;save();renderAccess();});
+document.getElementById("accUnlock").addEventListener("click",()=>showUnlock(hasYear()?"Add another year. It starts the day your current year ends.":st.freeUsed||lapsed()?null:"Your first full game is free. Buy a year now to mark every game, every frame, on every lane."));
+document.getElementById("accKey").addEventListener("click",()=>{showUnlock("Paste the license key from your Gumroad email, then tap Apply.");setTimeout(()=>document.getElementById("unlockCode").focus(),50);});
+document.getElementById("accRelock").addEventListener("click",()=>{st.unlocked=false;delete st.unlockedAt;delete st.unlockRef;if(st.access&&st.access.test)delete st.access;save();renderAccess();draw();});
+document.getElementById("accTestYear").addEventListener("click",()=>{st.unlocked=false;st.access={paidUntil:Date.now()+YEAR_MS,test:true};save();renderAccess();draw();});
+document.getElementById("accTestLapse").addEventListener("click",()=>{st.unlocked=false;st.access={paidUntil:Date.now()-864e5,test:true};save();renderAccess();draw();});
+function setAccess(a){const was=isLocked();st.access=Object.assign({},a);save();renderAccess();if(was!==isLocked())draw();}
+
+// ---- Sign-in and cloud saving (Firebase) ----
+// Frames always save on the phone first (localStorage, as before). When signed in, each game is copied to
+// Firestore at users/{uid}/games/{game}, and settings (lane names, hand, balls) to users/{uid}. A sync runs after
+// every save, when signal comes back, and when the app is opened. Works in any order across phones.
+const FB_CDN="https://www.gstatic.com/firebasejs/13.4.0/";
+const FB_CONFIG={apiKey:"AIzaSyCYgJQOL5QmDoF72NVC_7tod-Yf9XtjyvM",authDomain:"firstball-2520f.firebaseapp.com",projectId:"firstball-2520f",storageBucket:"firstball-2520f.firebasestorage.app",messagingSenderId:"237796216585",appId:"1:237796216585:web:866617a7ae92476a6c8dd8"};
+var cloud={user:null,state:"",A:null,F:null,auth:null,db:null,unsub:null,timer:null,running:false,again:false,after:null};
+function showSignIn(why,after){cloud.after=after||null;document.getElementById("signText").textContent=why||"Your games save on this device first, then sync to all your devices whenever you have signal.";
+  signMsg("");document.getElementById("signAsk").hidden=false;}
+function hideSignIn(){document.getElementById("signAsk").hidden=true;}
+function signMsg(t,ok){const m=document.getElementById("signMsg");m.textContent=t;m.className="ulmsg"+(ok?" ok":"");m.hidden=!t;}
+function authErr(e){const c=(e&&e.code)||"";return ({
+  "auth/invalid-credential":"That email and password don't match. Check them, or tap Forgot password.",
+  "auth/wrong-password":"That password isn't right. Try again, or tap Forgot password.",
+  "auth/user-not-found":"No account with that email yet. Tap NEW ACCOUNT.",
+  "auth/email-already-in-use":"There's already an account with that email. Tap SIGN IN instead.",
+  "auth/weak-password":"Pick a password with at least 6 characters.",
+  "auth/invalid-email":"That doesn't look like an email address.",
+  "auth/missing-password":"Type a password too.",
+  "auth/too-many-requests":"Too many tries. Wait a few minutes and try again.",
+  "auth/network-request-failed":"No signal right now. Try again when you're connected.",
+  "auth/popup-closed-by-user":"Google sign-in was closed before it finished.",
+  "auth/cancelled-popup-request":"Google sign-in was closed before it finished.",
+  "auth/popup-blocked":"Google sign-in couldn't open. Use your email and a password instead.",
+  "auth/unauthorized-domain":"This web address isn't allowed to sign in yet (it needs adding in Firebase).",
+  "auth/operation-not-allowed":"That way of signing in isn't turned on yet."})[c]||"Sign-in didn't work ("+(c||"unknown")+"). Try again.";}
+async function cloudStart(){if(!CLOUD_ON)return;
+  try{const [appM,A,F]=await Promise.all([import(FB_CDN+"firebase-app.js"),import(FB_CDN+"firebase-auth.js"),import(FB_CDN+"firebase-firestore.js")]);
+    const app=appM.initializeApp(FB_CONFIG);cloud.A=A;cloud.F=F;
+    cloud.auth=A.initializeAuth(app,{persistence:[A.indexedDBLocalPersistence,A.browserLocalPersistence],popupRedirectResolver:A.browserPopupRedirectResolver});
+    cloud.db=F.getFirestore(app);
+    A.onAuthStateChanged(cloud.auth,u=>{cloud.user=u;if(cloud.unsub){cloud.unsub();cloud.unsub=null;}
+      if(u){if(st.cloudUid!==u.uid){st.cloudUid=u.uid;st.cloudSync={};delete st.access;save();} // new account on this phone: merge both ways
+        cloud.unsub=F.onSnapshot(F.doc(cloud.db,"access",u.uid),d=>{const x=d.exists()?d.data():null;
+          if(x&&x.paidUntil){const pu=x.paidUntil.toMillis?x.paidUntil.toMillis():+new Date(x.paidUntil);if(pu!==paidUntil()||(st.access&&st.access.test)){const was=hasYear();setAccess({paidUntil:pu});if(!was&&hasYear()&&!document.getElementById("unlockAsk").hidden){unlockMsg("✓ Thanks! You're paid through "+dateText(pu)+".",true);setTimeout(()=>{hideUnlock();draw();},1600);}}}},()=>{});
+        cloudSoon(200);}
+      renderAccess();});
+  }catch(e){console.log("[FirstBall] cloud off:",e);}}
+function cloudSoon(ms){if(!cloud||!cloud.user)return;clearTimeout(cloud.timer);cloud.timer=setTimeout(cloudSync,ms==null?2500:ms);}
+function setSync(k){cloud.state=k;const p=document.getElementById("settingsPage");if(p&&!p.hidden)renderAccount();}
+const gkeyOf=f=>gid(f).replace(/[^A-Za-z0-9_-]/g,"_");
+function settingsBlob(){const pics={};let room=600000;Object.entries(st.ballPics||{}).forEach(([k,v])=>{if((st.balls||[]).includes(k)&&v&&v.length<room){pics[k]=v;room-=v.length;}});
+  return JSON.stringify({labels:st.labels,hand:st.hand,showLabels:st.showLabels,balls:st.balls||[],ballPics:pics});}
+async function cloudSync(){if(!cloud.user||!cloud.db)return;if(cloud.running){cloud.again=true;return;}
+  if(st.edit||viewIdx!=null){cloudSoon(5000);return;} // don't shuffle frames while one is open; try again shortly
+  cloud.running=true;setSync(cloud.state==="ok"?"ok":"busy");
+  const F=cloud.F,db=cloud.db,uid=cloud.user.uid,S=st.cloudSync=st.cloudSync||{};let pulled=false;
+  try{
+    const local={};st.history.forEach(f=>{if(f.example||!f.ts)return;const k=gkeyOf(f);(local[k]=local[k]||[]).push(f);});
+    const lh={};Object.keys(local).forEach(k=>lh[k]=codeHash(JSON.stringify(local[k])));
+    const snap=await F.getDocsFromServer(F.collection(db,"users",uid,"games"));
+    const remote={};snap.forEach(d=>{remote[d.id]=d.data();});
+    const ops=[];
+    new Set([...Object.keys(local),...Object.keys(remote)]).forEach(k=>{const L=lh[k],C=remote[k]&&remote[k].h,s=S[k];
+      if(L&&C){if(L===C)S[k]=L;else if(s===L){takeCloud(k,remote[k]);S[k]=C;pulled=true;}else ops.push(["put",k]);}
+      else if(L){if(s===L){dropLocal(k);delete S[k];pulled=true;}else ops.push(["put",k]);} // gone from the cloud: deleted on another phone
+      else{if(s&&s===C)ops.push(["del",k]);else{takeCloud(k,remote[k]);S[k]=C;pulled=true;}}}); // gone here: deleted on this phone
+    if(pulled){st.history.sort((a,b)=>(a.ts||0)-(b.ts||0));} // re-hash anything that moved
+    for(let i=0;i<ops.length;i+=400){const b=F.writeBatch(db);
+      ops.slice(i,i+400).forEach(([op,k])=>{const ref=F.doc(db,"users",uid,"games",k);
+        if(op==="del")b.delete(ref);else{const fr=st.history.filter(f=>!f.example&&f.ts&&gkeyOf(f)===k);b.set(ref,{f:JSON.stringify(fr),h:lh[k],n:fr.length,t:F.serverTimestamp()});}});
+      await b.commit();}
+    ops.forEach(([op,k])=>{if(op==="del")delete S[k];else S[k]=lh[k];});
+    // Settings and the free game, on users/{uid}
+    const uref=F.doc(db,"users",uid),ud=await F.getDocFromServer(uref),u=ud.exists()?ud.data():{};
+    const sb=settingsBlob(),sh=codeHash(sb),ch=u.sh;const up={};
+    if(ch&&ch!==sh&&S._set===sh){try{const o=JSON.parse(u.settings);if(o.labels)st.labels=o.labels;if(o.hand)st.hand=o.hand;if(o.showLabels!==undefined)st.showLabels=o.showLabels;if(Array.isArray(o.balls))st.balls=o.balls;if(o.ballPics)st.ballPics=Object.assign({},st.ballPics||{},o.ballPics);}catch(e){}S._set=ch;pulled=true;}
+    else if(ch!==sh){up.settings=sb;up.sh=sh;S._set=sh;}else S._set=sh;
+    if(u.trialUsed)st.freeUsed=true;else if(st.freeUsed)up.trialUsed=true;
+    if(!ud.exists()||!u.email)up.email=cloud.user.email||"";
+    if(Object.keys(up).length){up.t=F.serverTimestamp();await F.setDoc(uref,up,{merge:true});}
+    try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+    setSync("ok");if(pulled)draw();
+  }catch(e){console.log("[FirstBall] sync waiting:",e&&e.code||e);setSync("wait");clearTimeout(cloud.timer);cloud.timer=setTimeout(cloudSync,60000);}
+  cloud.running=false;if(cloud.again){cloud.again=false;cloudSoon(500);}}
+function takeCloud(k,d){let fr=[];try{fr=JSON.parse(d.f)||[];}catch(e){}st.history=st.history.filter(f=>f.example||!f.ts||gkeyOf(f)!==k).concat(fr);}
+function dropLocal(k){st.history=st.history.filter(f=>f.example||!f.ts||gkeyOf(f)!==k);}
+window.addEventListener("online",()=>cloudSoon(500));
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")cloudSoon(800);});
+async function signDo(kind){const A=cloud.A;if(!A){signMsg(CLOUD_ON?"Still connecting. Try again in a moment.":"Sign-in works once FirstBall is on its own web address.");return;}
+  const em=document.getElementById("signEmail").value.trim(),pw=document.getElementById("signPass").value;
+  try{
+    if(kind==="google"){signMsg("Opening Google…",true);await A.signInWithPopup(cloud.auth,new A.GoogleAuthProvider());}
+    else if(kind==="forgot"){if(!em){signMsg("Type your email first, then tap Forgot password.");return;}await A.sendPasswordResetEmail(cloud.auth,em);signMsg("Check your email for a link to pick a new password.",true);return;}
+    else{if(!em){signMsg("Type your email.");return;}signMsg(kind==="new"?"Making your account…":"Signing in…",true);
+      if(kind==="new")await A.createUserWithEmailAndPassword(cloud.auth,em,pw);else await A.signInWithEmailAndPassword(cloud.auth,em,pw);}
+    signMsg("✓ Signed in.",true);document.getElementById("signPass").value="";
+    setTimeout(()=>{hideSignIn();const a=cloud.after;cloud.after=null;if(a)a();else renderAccess();},700);
+  }catch(e){signMsg(authErr(e));}}
+document.getElementById("signGoogle").addEventListener("click",()=>signDo("google"));
+document.getElementById("signInBtn").addEventListener("click",()=>signDo("in"));
+document.getElementById("signUpBtn").addEventListener("click",()=>signDo("new"));
+document.getElementById("signForgot").addEventListener("click",()=>signDo("forgot"));
+document.getElementById("signPass").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();signDo("in");}});
+document.getElementById("signNot").addEventListener("click",()=>{cloud.after=null;hideSignIn();});
+document.getElementById("acctSignIn").addEventListener("click",()=>{if(!CLOUD_ON){renderAccount();return;}showSignIn();});
+let signOutArmed=false;
+document.getElementById("acctSignOut").addEventListener("click",async e=>{const b=e.currentTarget;
+  if(!signOutArmed){signOutArmed=true;b.textContent="Tap again to sign out";setTimeout(()=>{signOutArmed=false;b.textContent="Sign out";},4000);return;}
+  signOutArmed=false;b.textContent="Sign out";
+  try{await cloud.A.signOut(cloud.auth);}catch(e){}delete st.access;st.cloudSync={};delete st.cloudUid;save();renderAccess();draw();});
+cloudStart();
 // Ball pictures: st.ballPics[name] = a picture link (https://...) or a small photo from the phone (data:image/jpeg).
 const BALL_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#5d6b78"/><circle cx="9" cy="8" r="1.6" fill="#fff"/><circle cx="13" cy="7.2" r="1.6" fill="#fff"/><circle cx="12" cy="11" r="1.6" fill="#fff"/></svg>';
 function ballThumb(name){const pic=(st.ballPics||{})[name];const w=document.createElement("span");w.className="bthumb";
@@ -1549,14 +1732,14 @@ function dragTip(e,txt,kind){let t=document.getElementById("dragTip");if(!t){if(
 function dragStart(e){
   if(noGame()||V()||st.askSpare||!st.entering||(isLocked()&&!st.edit))return false;
   const c=cur(),p=svgPt(e),g=geom();let best=null,bd=32;
-  if(c.feet&&p.y>Y.foul&&Math.abs(p.x-bx(c.feet,g))<28){best="feet";bd=0;} // anywhere on the shoes
+  if(c.feet&&p.y>Y.foul&&Math.abs(p.x-bx(c.feet,g))<42&&p.y>feetTopY(c)-14&&p.y<feetTopY(c)+SHOE_LEN+14){best="feet";bd=0;} // anywhere on the shoes
   const onPin=e.target&&e.target.closest&&e.target.closest("[data-pin],[data-strike]"); // a tap on a pin still marks the pin
   [["target",c.target,c.targetY],["actual",c.actual,c.actualY]].forEach(([k,v,y])=>{if(!v||y==null)return;const d=Math.hypot(p.x-bx(v,g),p.y-y);if(d<bd){bd=d;best=k;}});
   // Pin hit arrow: a press anywhere along it, or a little to either side, grabs it (on a pin too, if it's that close to the arrow).
   if(c.hit&&c.hitY!=null){const d=distToHit(p.x,p.y,bx(c.hit,g),c.hitY,c.hitCurve||defCurve());if(d<(onPin?12:18)&&d<bd){bd=d;best="hit";}}
   if(!best)return false;
   // Remember where on the mark you pressed, so that spot stays under your finger (the mark doesn't jump to it).
-  const anchor={feet:[c.feet&&bx(c.feet,g),p.y],target:[c.target&&bx(c.target,g),c.targetY],actual:[c.actual&&bx(c.actual,g),c.actualY],hit:[c.hit&&bx(c.hit,g),c.hitY]}[best];
+  const anchor={feet:[c.feet&&bx(c.feet,g),c.feet?feetTopY(c):p.y],target:[c.target&&bx(c.target,g),c.targetY],actual:[c.actual&&bx(c.actual,g),c.actualY],hit:[c.hit&&bx(c.hit,g),c.hitY]}[best];
   // Nothing happens until you've held still for a full second (Rusty 2026-12-01), so a quick tap is always a normal tap.
   drag={kind:best,x0:p.x,y0:p.y,moved:false,armed:false,ox:p.x-anchor[0],oy:p.y-anchor[1],cx:e.clientX,cy:e.clientY};
   const d0=drag;drag.timer=setTimeout(()=>{if(drag!==d0)return;d0.armed=true;
@@ -1571,7 +1754,7 @@ function dragMove(e){if(!drag)return;
   if(!drag.moved&&Math.hypot(f.x-drag.x0,f.y-drag.y0)<6)return;drag.moved=true;
   const p={x:f.x-drag.ox,y:f.y-drag.oy}; // the mark's own point, kept at the same spot relative to your finger
   const c=cur(),g=geom(),b=xToBoard(Math.max(g.laneX,Math.min(g.laneX+LANE_W-1,p.x)),g);
-  if(drag.kind==="feet"){c.feet=b;const y=Math.max(Y.foul+1,p.y);c.row=y<(Y.dots1+Y.dots2)/2+12?1:2;}
+  if(drag.kind==="feet"){c.feet=b;setFeetY(c,p.y);}
   else if(drag.kind==="target"){c.target=b;c.targetY=Math.max(Y.pinBot+8,Math.min(Y.foul-2,p.y));}
   else if(drag.kind==="actual"){c.actual=b;c.actualY=Math.max(Y.pinBot+8,Math.min(Y.foul-2,p.y));}
   else if(drag.kind==="hit"){c.hit=b;c.hitY=Math.max(Y.pinTop,Math.min(Y.foul-2,p.y));}
@@ -1614,7 +1797,7 @@ svg.addEventListener("click",e=>{if(dragEndedAt){dragEndedAt=0;return;} // a dra
   const g=geom();
   if(p.x<g.laneX-GUT||p.x>g.laneX+LANE_W+GUT) return;
   const b=xToBoard(p.x,g);
-  if(p.y>Y.foul){c.feet=b;c.row=p.y<(Y.dots1+Y.dots2)/2+12?1:2;}
+  if(p.y>Y.foul){c.feet=b;setFeetY(c,p.y-SHOE_LEN/2);}
   else if(p.y>Y.pinBot+8){
     if(st.mode==="target"){c.target=b; c.targetY=p.y; st.mode="actual";} // intended placed: next tap is the actual ball
     else if(st.mode==="actual"){c.actual=b; c.actualY=p.y; st.mode="hit";} // actual ball placed: next tap is where it hit the pins
@@ -1630,7 +1813,7 @@ function frameName(f){return "Game "+f.game+", frame "+f.frame+(f.frame===10?" b
 function endGame(){
   const firstFree=!st.freeUsed&&!st.unlocked;
   st.freeUsed=true; // the free game is done
-  if(firstFree) setTimeout(()=>showUnlock("Nice game! That was your free game. Unlock FirstBall to keep marking every game, every frame, on every lane."),700);
+  if(firstFree) setTimeout(()=>showUnlock("Nice game! That was your free game. Get a year of FirstBall to keep marking every game, every frame, on every lane."),700);
   // Next game starts on the lane where this game ended (league games alternate starting lanes).
   st.game++;st.frame=1;st.ball=1;st.askSpare=false;
   if(st.sessGames&&st.game>st.sessGames){endSession(st.sessGames);return;} // all games for this session are done
@@ -1691,9 +1874,9 @@ function answerEditSpare(yes){const f=st.history[st.editSpareIdx];st.editSpareId
   if(!yes&&hasBall3(f))toastMsg+=" Ball 3 is still in the List. Delete it there if you didn't bowl it.";
   if(yes&&!hasBall3(f))toastMsg+=" No ball 3 was saved for this game.";}
 let delArmed=false;
-bind("editView",()=>{if(viewIdx!=null)startEdit(viewIdx);window.scrollTo(0,0);});
+bind("editView",()=>{if(isLocked()){showUnlock();return;}if(viewIdx!=null)startEdit(viewIdx);window.scrollTo(0,0);});
 bind("cancelEdit",()=>endEdit("Edit canceled. Nothing changed."));
-document.getElementById("delView").addEventListener("click",()=>{const b=document.getElementById("delView");
+document.getElementById("delView").addEventListener("click",()=>{if(isLocked()){showUnlock();return;}const b=document.getElementById("delView");
   if(!delArmed){delArmed=true;b.classList.add("armed");b.textContent="Tap again to delete";setTimeout(()=>{delArmed=false;b.classList.remove("armed");b.textContent="Delete this frame";},4000);return;}
   delArmed=false;b.classList.remove("armed");b.textContent="Delete this frame";
   if(viewIdx!=null){st.history.splice(viewIdx,1);}viewIdx=null;exitView();listOpen=true;save();draw();window.scrollTo(0,0);});
@@ -1741,7 +1924,7 @@ draw();
 <button id="fbUpdate" type="button" hidden aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg><span>New version ready, tap to update</span></button>
 <script>
 (function(){
-  var APP_VERSION = "222";
+  var APP_VERSION = "223";
   var verEl = document.getElementById("appVer"); if(verEl) verEl.textContent = "FirstBall™ version " + APP_VERSION;
   var btn = document.getElementById("fbUpdate"), busy = false;
   function check(){
