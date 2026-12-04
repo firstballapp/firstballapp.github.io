@@ -1054,13 +1054,13 @@ function footMark(x,top,ghost){
 function ballMark(x,y,color,ghost,kind){
   const grp=el("g",{opacity:1,"pointer-events":"none"});
   const dash=ghost?"5 3":"none";
-  if(ghost) el("circle",{cx:x,cy:y,r:14,fill:"rgba(255,255,255,.55)"},grp);
-  if(kind==="ring") el("circle",{cx:x,cy:y,r:12,fill:"none",stroke:color,"stroke-width":ghost?3:4.5,"stroke-dasharray":dash},grp);
-  else el("circle",{cx:x,cy:y,r:12,fill:ghost?"none":color,stroke:color,"stroke-width":ghost?3:2,"stroke-dasharray":dash},grp);
+  if(ghost) el("circle",{cx:x,cy:y,r:15.3,fill:"rgba(255,255,255,.55)"},grp); // marks about 1.1x the original size (Rusty 2026-12-03: 2.2x was too big, halved)
+  if(kind==="ring") el("circle",{cx:x,cy:y,r:13,fill:"none",stroke:color,"stroke-width":ghost?3.3:4.9,"stroke-dasharray":dash},grp);
+  else el("circle",{cx:x,cy:y,r:13,fill:ghost?"none":color,stroke:color,"stroke-width":ghost?3.3:2.2,"stroke-dasharray":dash},grp);
   if(ghost){
     if(!st.showLabels){}
-    else if(kind==="ring") grp.appendChild(lbl(x,y-20,"last intended",color));
-    else grp.appendChild(lbl(x,y+33,"last actual",color));
+    else if(kind==="ring") grp.appendChild(lbl(x,y-21,"last intended",color));
+    else grp.appendChild(lbl(x,y+34,"last actual",color));
   }
 }
 
@@ -1731,7 +1731,7 @@ function dragTip(e,txt,kind){let t=document.getElementById("dragTip");if(!t){if(
 // Works with touch (iPhone) and mouse. Touch uses touch events so the page doesn't scroll away mid-drag.
 function dragStart(e){
   if(noGame()||V()||st.askSpare||!st.entering||(isLocked()&&!st.edit))return false;
-  const c=cur(),p=svgPt(e),g=geom();let best=null,bd=32;
+  const c=cur(),p=svgPt(e),g=geom();let best=null,bd=36;
   if(c.feet&&p.y>Y.foul&&Math.abs(p.x-bx(c.feet,g))<42&&p.y>feetTopY(c)-14&&p.y<feetTopY(c)+SHOE_LEN+14){best="feet";bd=0;} // anywhere on the shoes
   const onPin=e.target&&e.target.closest&&e.target.closest("[data-pin],[data-strike]"); // a tap on a pin still marks the pin
   [["target",c.target,c.targetY],["actual",c.actual,c.actualY]].forEach(([k,v,y])=>{if(!v||y==null)return;const d=Math.hypot(p.x-bx(v,g),p.y-y);if(d<bd){bd=d;best=k;}});
@@ -1924,7 +1924,7 @@ draw();
 <button id="fbUpdate" type="button" hidden aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg><span>New version ready, tap to update</span></button>
 <script>
 (function(){
-  var APP_VERSION = "223";
+  var APP_VERSION = "224";
   var verEl = document.getElementById("appVer"); if(verEl) verEl.textContent = "FirstBall™ version " + APP_VERSION;
   var btn = document.getElementById("fbUpdate"), busy = false;
   function check(){
